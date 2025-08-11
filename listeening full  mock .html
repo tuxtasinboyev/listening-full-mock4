@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IELTS CDI Listening Practice</title>
+  <style>
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8f9fa;
+      --bg-tertiary: #e9ecef;
+      --text-primary: #212529;
+      --text-secondary: #6c757d;
+      --border-color: #dee2e6;
+      --accent-color: #0ea5e9;
+      --accent-hover: #0284c7;
+      --success-color: #22c55e;
+      --error-color: #ef4444;
+      --warning-color: #f59e0b;
+      --shadow: 0 2px 4px rgba(0, 0, 0, .06);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, .12);
+    }
+    [data-theme="dark"] {
+      --bg-primary: #0b0f14;
+      --bg-secondary: #0f1720;
+      --bg-tertiary: #111827;
+      --text-primary: #e5e7eb;
+      --text-secondary: #9ca3af;
+      --border-color: #1f2937;
+      --accent-color: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success-color: #34d399;
+      --error-color: #f87171;
+      --warning-color: #fbbf24;
+      --shadow: 0 2px 4px rgba(0, 0, 0, .35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, .45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.6; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1rem; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); gap: .75rem; flex-wrap: wrap; box-shadow: var(--shadow); }
+    .timer-display { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; color: var(--accent-color); font-weight: 700; }
+    .telegram-link { text-decoration: none; color: var(--text-primary); font-weight: 700; text-align: center; }
+    .telegram-link .subtitle { display: block; font-weight: 400; font-size: .8rem; color: var(--text-secondary); }
+    .theme-toggle { border: 0; background: transparent; border-radius: 8px; padding: .4rem; cursor: pointer; color: var(--text-primary); }
+    .theme-toggle:hover { background: var(--bg-tertiary); }
+    .theme-toggle svg { width: 20px; height: 20px; }
+    .sun-icon { display: block; } .moon-icon { display: none; }
+    [data-theme="dark"] .sun-icon { display: none; } [data-theme="dark"] .moon-icon { display: block; }
+
+    /* Layout */
+    .main-container { padding: 1rem; max-width: 1200px; margin: 0 auto; display: grid; gap: 1rem; }
+    .panel { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; box-shadow: var(--shadow); }
+    .question-part.hidden { display: none; }
+
+    /* Audio player */
+    .audio-player-container { display: grid; grid-template-columns: 44px 1fr auto; gap: .75rem; align-items: center; padding: .75rem 1rem; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); }
+    .player-btn { width: 40px; height: 40px; border: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--accent-color); color: #fff; cursor: pointer; transition: transform .2s ease, background-color .2s ease; }
+    .player-btn[disabled] { opacity: .45; cursor: not-allowed; }
+    .player-btn:hover { transform: scale(1.05); background: var(--accent-hover); }
+    .progress-container { display: flex; align-items: center; gap: .5rem; }
+    #progress-bar { width: 100%; height: 6px; border-radius: 3px; background: var(--bg-tertiary); appearance: none; outline: none; }
+    #progress-bar::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-color); cursor: pointer; }
+    #progress-bar::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--accent-color); border: 0; cursor: pointer; }
+    .time { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size: .9rem; color: var(--text-secondary); min-width: 44px; text-align: center; }
+    .audio-col { display: flex; align-items: center; gap: .5rem; justify-content: flex-end; flex-wrap: wrap; }
+    .audio-label { font-size: .85rem; color: var(--text-secondary); }
+    .controls { display: flex; align-items: center; gap: .5rem; }
+    #volume-slider { width: 90px; height: 4px; background: var(--bg-tertiary); border-radius: 2px; appearance: none; }
+    #volume-slider::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--accent-color); cursor: pointer; }
+    #volume-slider::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--accent-color); border: 0; cursor: pointer; }
+    .speed { position: relative; }
+    .speed-menu { position: absolute; top: 100%; right: 0; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: var(--shadow-lg); min-width: 80px; z-index: 50; }
+    .speed-menu div { padding: .4rem .6rem; cursor: pointer; }
+    .speed-menu div:hover { background: var(--bg-tertiary); }
+    .hidden { display: none !important; }
+
+    /* Sections */
+    .part-header { margin-bottom: 1rem; padding-bottom: .75rem; border-bottom: 2px solid var(--accent-color); }
+    .part-header p { margin-bottom: .25rem; }
+    .questions { display: grid; gap: 1rem; }
+    .question { background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; }
+    .question .question-title { font-weight: 700; color: var(--accent-color); margin-bottom: .35rem; }
+    .question .desc { color: var(--text-secondary); margin-bottom: .5rem; }
+    .info-box { background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 8px; padding: .75rem; }
+    .grid { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .grid .item { background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: .5rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid var(--border-color); padding: .6rem; vertical-align: top; }
+    thead th { background: var(--bg-tertiary); color: var(--text-primary); }
+    .answer-input { background: var(--bg-primary); border: 2px solid var(--border-color); border-radius: 8px; padding: .45rem .6rem; font-size: 1rem; min-width: 60px; transition: border-color .2s ease, box-shadow .2s ease; }
+    .answer-input:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 0 3px rgba(56, 189, 248, .15); }
+    .letter-input { width: 54px; text-align: center; text-transform: uppercase; }
+    .radio-group, .checkbox-group { display: grid; gap: .35rem; }
+    .radio-group label, .checkbox-group label { display: flex; align-items: center; gap: .45rem; cursor: pointer; padding: .3rem; border-radius: 6px; }
+    .radio-group label:hover, .checkbox-group label:hover { background: var(--bg-tertiary); }
+    input[type="radio"], input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent-color); }
+
+    /* Bottom nav */
+    .nav-row { position: sticky; bottom: 0; left: 0; right: 0; z-index: 20; background: var(--bg-secondary); border-top: 1px solid var(--border-color); display: flex; gap: .75rem; align-items: center; padding: .6rem; overflow-x: auto; box-shadow: var(--shadow); }
+    .footer__questionWrapper { display: flex; flex-direction: column; gap: .35rem; min-width: max-content; }
+    .footer__questionNo { background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 8px; padding: .35rem .6rem; font-size: .9rem; cursor: pointer; }
+    .footer__questionNo.selected, .footer__questionNo:hover { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+    .footer__subquestionWrapper { display: flex; gap: .25rem; flex-wrap: wrap; }
+    .subQuestion { background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: .85rem; }
+    .subQuestion:hover { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+    .subQuestion.active { background: var(--success-color); color: #fff; border-color: var(--success-color); }
+    .footer__deliverButton { margin-left: auto; background: var(--success-color); color: #fff; border: 0; border-radius: 8px; padding: .6rem 1rem; cursor: pointer; font-weight: 700; }
+    .footer__deliverButton:hover { filter: brightness(1.05); }
+
+    /* Modal */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, .5); align-items: center; justify-content: center; z-index: 1000; }
+    .modal-content { background: var(--bg-primary); border-radius: 12px; width: min(640px, 96vw); max-height: 86vh; overflow: auto; box-shadow: var(--shadow-lg); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem; border-bottom: 1px solid var(--border-color); }
+    .modal-header h2 { color: var(--accent-color); }
+    .modal-body { padding: 1rem; }
+    .modal-close-btn { background: transparent; border: 0; font-size: 1.5rem; color: var(--text-secondary); cursor: pointer; }
+    .result-section { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; padding: .75rem; margin-bottom: .6rem; }
+    .result-item { display: flex; justify-content: space-between; gap: .75rem; padding: .4rem .5rem; border-radius: 6px; }
+    .result-item.correct { background: rgba(34, 197, 94, .12); color: var(--success-color); }
+    .result-item.incorrect { background: rgba(239, 68, 68, .12); color: var(--error-color); }
+
+    @media (max-width: 768px) {
+      .telegram-link .subtitle { display: none; }
+      .grid { grid-template-columns: 1fr; }
+      .audio-player-container { grid-template-columns: 44px 1fr; grid-auto-rows: auto; }
+      .audio-col { grid-column: 1 / -1; justify-content: space-between; }
+    }
+    button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div><span class="timer-display">60:00</span></div>
+    <a href="https://t.me/cdieltslibrary" target="_blank" class="telegram-link">
+      CD IELTS LIBRARY
+      <span class="subtitle">CD formatdagi sifatli testlar</span>
+    </a>
+    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
+      <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5" />
+        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+      </svg>
+      <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      </svg>
+    </button>
+  </header>
+
+   Audio Player UI 
+  <section class="audio-player-container" aria-label="Audio player">
+    <button id="play-pause-btn" class="player-btn" aria-label="Play/Pause" disabled>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <div class="progress-container">
+      <span id="current-time" class="time">0:00</span>
+      <input type="range" id="progress-bar" value="0" step="1" aria-label="Seek" />
+      <span id="total-duration" class="time">0:00</span>
+    </div>
+    <div class="audio-col">
+      <span id="current-audio-label" class="audio-label">Audio: Section 1</span>
+      <div class="controls">
+        <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="1" aria-label="Volume slider" />
+        <div class="speed">
+          <button id="speed-btn" class="player-btn" style="width:auto;height:auto;border-radius:8px;padding:.35rem .6rem;">1x</button>
+          <div id="speed-options" class="speed-menu hidden" role="listbox" aria-label="Playback speed">
+            <div data-speed="0.75">0.75x</div>
+            <div data-speed="1">1x</div>
+            <div data-speed="1.25">1.25x</div>
+            <div data-speed="1.5">1.5x</div>
+          </div>
+        </div>
+         Upload for current section 
+        <label class="player-btn" title="Upload current section audio" style="width:auto;height:auto;border-radius:8px;padding:.35rem .6rem; cursor:pointer;">
+          <input id="upload-current" type="file" accept="audio/*" class="hidden" />
+          Upload
+        </label>
+         Upload multiple and map by filename (1/2/3/4) 
+        <label class="player-btn" title="Upload audios for all sections (use filenames containing 1,2,3,4)" style="width:auto;height:auto;border-radius:8px;padding:.35rem .6rem; cursor:pointer;">
+          <input id="upload-multi" type="file" accept="audio/*" class="hidden" multiple />
+          Upload 1–4
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-container">
+    <section class="panel">
+      SECTION 1
+      <div id="part-1" class="question-part">
+        <div class="part-header">
+          <p><strong>SECTION 1</strong></p>
+          <p>Questions 1 – 10</p>
+        </div>
+        <div class="questions">
+          <div class="question">
+            <div class="question-title">Complete the form below. Write NO MORE THAN TWO WORDS OR A NUMBER for each answer.</div>
+            <div class="desc"><strong>Health club customer research</strong></div>
+            <div class="info-box"><strong>Example Answer</strong>: Name: Selina Thompson</div>
+
+            <div class="grid" style="margin-top:.5rem;">
+              <div class="item">1. Occupation: <input id="q1" class="answer-input" placeholder="1" aria-label="Q1" /></div>
+              <div class="item">2. Age group: <input id="q2" class="answer-input" placeholder="2" aria-label="Q2" /></div>
+              <div class="item">3. Type of membership: <input id="q3" class="answer-input" placeholder="3" aria-label="Q3" /></div>
+              <div class="item">4. Length of membership: <input id="q4" class="answer-input" placeholder="4" aria-label="Q4" /> years</div>
+              <div class="item">5. Why joined: Recommended by a <input id="q5" class="answer-input" placeholder="5" aria-label="Q5" /></div>
+              <div class="item">6. Visits to club per month: Eight (on an average) <input id="q6" class="answer-input" placeholder="6" aria-label="Q6" /></div>
+              <div class="item">7. Facility used most: <input id="q7" class="answer-input" placeholder="7" aria-label="Q7" /></div>
+              <div class="item">8. Facility not used (if any): Tennis courts (because reluctant to <input id="q8" class="answer-input" placeholder="8" aria-label="Q8" />)</div>
+              <div class="item">9. Suggestions for improvements: Have more <input id="q9" class="answer-input" placeholder="9" aria-label="Q9" /></div>
+              <div class="item">Install <input id="q10" class="answer-input" placeholder="10" aria-label="Q10" /> in the gym. Open <input id="q10b" class="answer-input" placeholder="10 (part 2)" aria-label="Q10b" /> later at weekends.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      SECTION 2
+      <div id="part-2" class="question-part hidden">
+        <div class="part-header">
+          <p><strong>SECTION 2</strong></p>
+          <p>Questions 11 – 20</p>
+        </div>
+
+        <div class="questions">
+          <div class="question">
+            <div class="question-title">Complete the flow chart below.</div>
+            <div class="desc">Choose SIX answers from the box and write the correct letter, A–G, next to questions 11–16.</div>
+
+            <div class="info-box">
+              <div><strong>Making a steam pit</strong></div>
+              <div style="margin-top:.5rem;">
+                A) air &nbsp; B) ash &nbsp; C) earth &nbsp; D) grass &nbsp; E) sticks &nbsp; F) stones &nbsp; G) water
+              </div>
+            </div>
+
+            <ol style="margin-top:.5rem; padding-left:1rem;">
+              <li>Dig a pit.</li>
+              <li>Arrange a row of <strong>11</strong> <input id="q11" class="answer-input letter-input" maxlength="1" aria-label="Q11" /> over the pit.</li>
+              <li>Place <strong>12</strong> <input id="q12" class="answer-input letter-input" maxlength="1" aria-label="Q12" /> on top.</li>
+              <li>Light the wood and let it burn out.</li>
+              <li>Remove <strong>13</strong> <input id="q13" class="answer-input letter-input" maxlength="1" aria-label="Q13" />.</li>
+              <li>Insert a stick.</li>
+              <li>Cover the pit with <strong>14</strong> <input id="q14" class="answer-input letter-input" maxlength="1" aria-label="Q14" />.</li>
+              <li>Place wrapped food on top, and cover it with <strong>15</strong> <input id="q15" class="answer-input letter-input" maxlength="1" aria-label="Q15" />.</li>
+              <li>Remove the stick and put <strong>16</strong> <input id="q16" class="answer-input letter-input" maxlength="1" aria-label="Q16" /> into the hole.</li>
+            </ol>
+          </div>
+
+          <div class="question">
+            <div class="question-title">Choose TWO letters, A–E. Which TWO characteristics apply to the bamboo oven?</div>
+            <div class="desc">Enter your two letters for 17 and 18.</div>
+            <div class="info-box">
+              A) It's suitable for windy weather. &nbsp;
+              B) The fire is lit below the bottom end of the bamboo. &nbsp;
+              C) The bamboo is cut into equal lengths. &nbsp;
+              D) The oven hangs from a stick. &nbsp;
+              E) It cooks food by steaming it.
+            </div>
+            <div style="margin-top:.5rem;">
+              <p>17. <input id="q17" class="answer-input letter-input" maxlength="1" aria-label="Q17" /></p>
+              <p>18. <input id="q18" class="answer-input letter-input" maxlength="1" aria-label="Q18" /></p>
+            </div>
+          </div>
+
+          <div class="question">
+            <div class="question-title">Choose TWO letters, A–E. Which TWO pieces of advice does the speaker give about eating wild fungi?</div>
+            <div class="desc">Enter your two letters for 19 and 20.</div>
+            <div class="info-box">
+              A) Cooking doesn’t make poisonous fungi edible. &nbsp;
+              B) Edible wild fungi can be eaten without cooking. &nbsp;
+              C) Wild fungi are highly nutritious. &nbsp;
+              D) Some edible fungi look very similar to poisonous varieties. &nbsp;
+              E) Fungi which cannot be identified should only be eaten in small quantities.
+            </div>
+            <div style="margin-top:.5rem;">
+              <p>19. <input id="q19" class="answer-input letter-input" maxlength="1" aria-label="Q19" /></p>
+              <p>20. <input id="q20" class="answer-input letter-input" maxlength="1" aria-label="Q20" /></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      SECTION 3
+      <div id="part-3" class="question-part hidden">
+        <div class="part-header">
+          <p><strong>SECTION 3</strong></p>
+          <p>Questions 21 – 30</p>
+        </div>
+
+        <div class="questions">
+          <div class="question">
+            <div class="question-title">Questions 21–25</div>
+            <div class="desc">Choose the correct letter, A, B or C.</div>
+
+            <div class="question" style="padding:0;border:none;background:transparent;">
+              <p><strong>Research project on attitudes towards study</strong></p>
+            </div>
+
+            <div class="question" style="margin-top:.5rem;">
+              <p><strong>21</strong> Phoebe’s main reason for choosing her topic was that</p>
+              <div class="radio-group" style="margin-top:.35rem;">
+                <label><input type="radio" name="q21" value="A" /> A) her classmates had been very interested in it.</label>
+                <label><input type="radio" name="q21" value="B" /> B) it would help prepare her for her first teaching post.</label>
+                <label><input type="radio" name="q21" value="C" /> C) she had been inspired by a particular book.</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <p><strong>22</strong> Phoebe’s main research question related to</p>
+              <div class="radio-group" style="margin-top:.35rem;">
+                <label><input type="radio" name="q22" value="A" /> A) the effect of teacher discipline.</label>
+                <label><input type="radio" name="q22" value="B" /> B) the variety of learning activities.</label>
+                <label><input type="radio" name="q22" value="C" /> C) levels of pupil confidence.</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <p><strong>23</strong> Phoebe was most surprised by her finding that</p>
+              <div class="radio-group" style="margin-top:.35rem;">
+                <label><input type="radio" name="q23" value="A" /> A) gender did not influence behaviour significantly.</label>
+                <label><input type="radio" name="q23" value="B" /> B) girls were more negative about school than boys.</label>
+                <label><input type="radio" name="q23" value="C" /> C) boys were more talkative than girls in class.</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <p><strong>24</strong> Regarding teaching, Phoebe says she has learned that</p>
+              <div class="radio-group" style="margin-top:.35rem;">
+                <label><input type="radio" name="q24" value="A" /> A) teachers should be flexible in their lesson planning.</label>
+                <label><input type="radio" name="q24" value="B" /> B) brighter children learn from supporting weaker ones.</label>
+                <label><input type="radio" name="q24" value="C" /> C) children vary from each other in unpredictable ways.</label>
+              </div>
+            </div>
+
+            <div class="question">
+              <p><strong>25</strong> Tony is particularly impressed by Phoebe’s ability to</p>
+              <div class="radio-group" style="margin-top:.35rem;">
+                <label><input type="radio" name="q25" value="A" /> A) recognise the limitations of such small-scale research.</label>
+                <label><input type="radio" name="q25" value="B" /> B) reflect on her own research experience in an interesting way.</label>
+                <label><input type="radio" name="q25" value="C" /> C) design her research in such a way as to minimise difficulties.</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="question">
+            <div class="question-title">Questions 26–30</div>
+            <div class="desc">What did Phoebe find difficult about the different research techniques she used?</div>
+            <div class="desc">Choose FIVE answers from the box and write the correct letter A–G, next to questions 26–30.</div>
+
+            <div class="info-box">
+              <strong>Difficulties</strong><br />
+              A) Obtaining permission &nbsp; B) Deciding on a suitable focus &nbsp; C) Concentrating while gathering data &nbsp; D) Working collaboratively &nbsp; E) Processing data she had gathered &nbsp; F) Finding a suitable time to conduct the research &nbsp; G) Getting hold of suitable equipment
+            </div>
+
+            <div class="question" style="margin-top:.5rem;">
+              <p><strong>Research techniques</strong></p>
+              <div class="grid" style="margin-top:.5rem;">
+                <div class="item">26 Observing lessons <input id="q26" class="answer-input letter-input" maxlength="1" aria-label="Q26" /></div>
+                <div class="item">27 Interviewing teachers <input id="q27" class="answer-input letter-input" maxlength="1" aria-label="Q27" /></div>
+                <div class="item">28 Interviewing pupils <input id="q28" class="answer-input letter-input" maxlength="1" aria-label="Q28" /></div>
+                <div class="item">29 Using questionnaires <input id="q29" class="answer-input letter-input" maxlength="1" aria-label="Q29" /></div>
+                <div class="item">30 Taking photographs <input id="q30" class="answer-input letter-input" maxlength="1" aria-label="Q30" /></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      SECTION 4
+      <div id="part-4" class="question-part hidden">
+        <div class="part-header">
+          <p><strong>SECTION 4</strong></p>
+          <p>Questions 31 – 40</p>
+        </div>
+
+        <div class="questions">
+          <div class="question">
+            <div class="question-title">Complete the sentences below.</div>
+            <div class="desc">Write NO MORE THAN TWO WORDS for each answer.</div>
+
+            <div class="question" style="margin-top:.25rem;">
+              <p><strong>Saving the juniper plant</strong></p>
+              <div class="info-box" style="margin-top:.5rem;">
+                <p><em>Background</em></p>
+                <p>31 Juniper was one of the first plants to colonise Britain after the last <input id="q31" class="answer-input" aria-label="Q31" />.</p>
+                <p>32 Its smoke is virtually <input id="q32" class="answer-input" aria-label="Q32" />, so juniper wood was used as fuel in illegal activities.</p>
+                <p>33 Oils from the plant were used to prevent <input id="q33" class="answer-input" aria-label="Q33" /> spreading.</p>
+                <p>34 Nowadays, its berries are widely used to <input id="q34" class="answer-input" aria-label="Q34" /> food and drink.</p>
+              </div>
+
+              <div class="info-box" style="margin-top:.5rem;">
+                <p><em>Ecology</em></p>
+                <p>35 Juniper plants also support several species of insects and <input id="q35" class="answer-input" aria-label="Q35" />.</p>
+              </div>
+
+              <div class="info-box" style="margin-top:.5rem;">
+                <p><em>Problems</em></p>
+                <p>36 In current juniper populations, ratios of the <input id="q36" class="answer-input" aria-label="Q36" /> are poor.</p>
+                <p>37 Many of the bushes in each group are of the same age so <input id="q37" class="answer-input" aria-label="Q37" /> of whole populations is rapid.</p>
+              </div>
+
+              <div class="info-box" style="margin-top:.5rem;">
+                <p><em>Solutions</em></p>
+                <p>38 Plantlife is trialling novel techniques across <input id="q38" class="answer-input" aria-label="Q38" /> areas of England.</p>
+                <p>39 One measure is to introduce <input id="q39" class="answer-input" aria-label="Q39" /> for seedlings.</p>
+                <p>40 A further step is to plant <input id="q40" class="answer-input" aria-label="Q40" /> from healthy bushes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+   Bottom navigation 
+  <nav class="nav-row" aria-label="Questions">
+    <div class="footer__questionWrapper">
+      <button role="tab" class="footer__questionNo selected" onclick="switchToPart(1)"><span>Section 1 <span class="attemptedCount">0 of 10</span></span></button>
+      <div class="footer__subquestionWrapper">
+        <button class="subQuestion" onclick="goToQuestion(1)"><span>1</span></button>
+        <button class="subQuestion" onclick="goToQuestion(2)"><span>2</span></button>
+        <button class="subQuestion" onclick="goToQuestion(3)"><span>3</span></button>
+        <button class="subQuestion" onclick="goToQuestion(4)"><span>4</span></button>
+        <button class="subQuestion" onclick="goToQuestion(5)"><span>5</span></button>
+        <button class="subQuestion" onclick="goToQuestion(6)"><span>6</span></button>
+        <button class="subQuestion" onclick="goToQuestion(7)"><span>7</span></button>
+        <button class="subQuestion" onclick="goToQuestion(8)"><span>8</span></button>
+        <button class="subQuestion" onclick="goToQuestion(9)"><span>9</span></button>
+        <button class="subQuestion" onclick="goToQuestion(10)"><span>10</span></button>
+      </div>
+    </div>
+
+    <div class="footer__questionWrapper">
+      <button role="tab" class="footer__questionNo" onclick="switchToPart(2)"><span>Section 2 <span class="attemptedCount">0 of 10</span></span></button>
+      <div class="footer__subquestionWrapper">
+        <button class="subQuestion" onclick="goToQuestion(11)"><span>11</span></button>
+        <button class="subQuestion" onclick="goToQuestion(12)"><span>12</span></button>
+        <button class="subQuestion" onclick="goToQuestion(13)"><span>13</span></button>
+        <button class="subQuestion" onclick="goToQuestion(14)"><span>14</span></button>
+        <button class="subQuestion" onclick="goToQuestion(15)"><span>15</span></button>
+        <button class="subQuestion" onclick="goToQuestion(16)"><span>16</span></button>
+        <button class="subQuestion" onclick="goToQuestion(17)"><span>17</span></button>
+        <button class="subQuestion" onclick="goToQuestion(18)"><span>18</span></button>
+        <button class="subQuestion" onclick="goToQuestion(19)"><span>19</span></button>
+        <button class="subQuestion" onclick="goToQuestion(20)"><span>20</span></button>
+      </div>
+    </div>
+
+    <div class="footer__questionWrapper">
+      <button role="tab" class="footer__questionNo" onclick="switchToPart(3)"><span>Section 3 <span class="attemptedCount">0 of 10</span></span></button>
+      <div class="footer__subquestionWrapper">
+        <button class="subQuestion" onclick="goToQuestion(21)"><span>21</span></button>
+        <button class="subQuestion" onclick="goToQuestion(22)"><span>22</span></button>
+        <button class="subQuestion" onclick="goToQuestion(23)"><span>23</span></button>
+        <button class="subQuestion" onclick="goToQuestion(24)"><span>24</span></button>
+        <button class="subQuestion" onclick="goToQuestion(25)"><span>25</span></button>
+        <button class="subQuestion" onclick="goToQuestion(26)"><span>26</span></button>
+        <button class="subQuestion" onclick="goToQuestion(27)"><span>27</span></button>
+        <button class="subQuestion" onclick="goToQuestion(28)"><span>28</span></button>
+        <button class="subQuestion" onclick="goToQuestion(29)"><span>29</span></button>
+        <button class="subQuestion" onclick="goToQuestion(30)"><span>30</span></button>
+      </div>
+    </div>
+
+    <div class="footer__questionWrapper">
+      <button role="tab" class="footer__questionNo" onclick="switchToPart(4)"><span>Section 4 <span class="attemptedCount">0 of 10</span></span></button>
+      <div class="footer__subquestionWrapper">
+        <button class="subQuestion" onclick="goToQuestion(31)"><span>31</span></button>
+        <button class="subQuestion" onclick="goToQuestion(32)"><span>32</span></button>
+        <button class="subQuestion" onclick="goToQuestion(33)"><span>33</span></button>
+        <button class="subQuestion" onclick="goToQuestion(34)"><span>34</span></button>
+        <button class="subQuestion" onclick="goToQuestion(35)"><span>35</span></button>
+        <button class="subQuestion" onclick="goToQuestion(36)"><span>36</span></button>
+        <button class="subQuestion" onclick="goToQuestion(37)"><span>37</span></button>
+        <button class="subQuestion" onclick="goToQuestion(38)"><span>38</span></button>
+        <button class="subQuestion" onclick="goToQuestion(39)"><span>39</span></button>
+        <button class="subQuestion" onclick="goToQuestion(40)"><span>40</span></button>
+      </div>
+    </div>
+
+    <button id="deliver-button" class="footer__deliverButton"><span>Check Answers</span></button>
+  </nav>
+
+   Results Modal 
+  <div id="result-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Your Results</h2>
+        <button id="modal-close-button" class="modal-close-btn" aria-label="Close results">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="score-summary"></div>
+        <div id="result-details"></div>
+      </div>
+    </div>
+  </div>
+
+   Single audio element. We set src in JS when section changes or when you upload 
+  <audio id="global-audio-player" preload="metadata"></audio>
+
+  <script>
+    // If you have hosted files, put them here. Otherwise, upload at runtime.
+    const partAudio = {
+      1: "", // e.g., "/audio/section1.mp3"
+      2: "",
+      3: "",
+      4: "",
+    };
+
+    let currentPart = 1;
+    const totalParts = 4;
+
+    // Timer
+    let timer = null;
+    let timeRemaining = 60 * 60;
+
+    // Audio state
+    let audioPlayer = null;
+    let isPlaying = false;
+    let lastTriedSrc = "";
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadTheme();
+      startTimer();
+      setupAudio();
+      setupEvents();
+      switchToPart(1);
+      updateAttemptedCounts();
+    });
+
+    function setupEvents() {
+      document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
+      document.getElementById('deliver-button')?.addEventListener('click', checkAnswers);
+      document.getElementById('modal-close-button')?.addEventListener('click', closeModal);
+
+      document.querySelectorAll('.answer-input').forEach(el => el.addEventListener('input', updateAttemptedCounts));
+      document.querySelectorAll('input[type="radio"]').forEach(el => el.addEventListener('change', updateAttemptedCounts));
+
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); if (currentPart > 1) switchToPart(currentPart - 1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); if (currentPart < totalParts) switchToPart(currentPart + 1); }
+        else if (e.key === ' ') { e.preventDefault(); togglePlayPause(); }
+        else if (e.key === 'Escape') { closeModal(); hideSpeedMenu(); }
+      });
+    }
+
+    // Theme
+    function loadTheme() { document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light'); }
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    }
+
+    // Timer
+    function startTimer() {
+      timer = setInterval(() => {
+        timeRemaining--;
+        const m = Math.floor(timeRemaining / 60);
+        const s = timeRemaining % 60;
+        document.querySelector('.timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        if (timeRemaining <= 0) {
+          clearInterval(timer);
+          alert('Time is up! Submitting your answers.');
+          checkAnswers();
+        }
+      }, 1000);
+    }
+
+    // Audio setup
+    function setupAudio() {
+      audioPlayer = document.getElementById('global-audio-player');
+
+      // Controls
+      const playBtn = document.getElementById('play-pause-btn');
+      const seek = document.getElementById('progress-bar');
+      const vol = document.getElementById('volume-slider');
+      const speedBtn = document.getElementById('speed-btn');
+      const speedOptions = document.getElementById('speed-options');
+      const label = document.getElementById('current-audio-label');
+
+      playBtn?.addEventListener('click', togglePlayPause);
+      seek?.addEventListener('input', (e) => { if (audioPlayer && isFinite(audioPlayer.duration)) audioPlayer.currentTime = +e.target.value; });
+      vol?.addEventListener('input', (e) => { if (audioPlayer) audioPlayer.volume = +e.target.value; });
+
+      speedBtn?.addEventListener('click', () => speedOptions?.classList.toggle('hidden'));
+      speedOptions?.addEventListener('click', (e) => {
+        const sp = parseFloat(e.target.dataset.speed);
+        if (!isNaN(sp) && audioPlayer) {
+          audioPlayer.playbackRate = sp;
+          speedBtn.textContent = sp + "x";
+          speedOptions.classList.add('hidden');
+        }
+      });
+      document.addEventListener('click', (e) => { if (!e.target.closest('.speed')) hideSpeedMenu(); });
+
+      // File uploads
+      const upCurrent = document.getElementById('upload-current');
+      const upMulti = document.getElementById('upload-multi');
+
+      upCurrent?.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const url = URL.createObjectURL(f);
+        partAudio[currentPart] = url;
+        setAudioForPart(currentPart, true);
+      });
+
+      upMulti?.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+        // Map by filename containing 1/2/3/4
+        files.forEach((f) => {
+          const name = f.name.toLowerCase();
+          const url = URL.createObjectURL(f);
+          if (name.includes("1")) partAudio[1] = url;
+          if (name.includes("2")) partAudio[2] = url;
+          if (name.includes("3")) partAudio[3] = url;
+          if (name.includes("4")) partAudio[4] = url;
+        });
+        setAudioForPart(currentPart, true);
+      });
+
+      // Player events
+      if (!audioPlayer) return;
+      audioPlayer.addEventListener('loadedmetadata', () => {
+        document.getElementById('total-duration').textContent = formatTime(audioPlayer.duration);
+        document.getElementById('progress-bar').max = Math.floor(audioPlayer.duration || 0);
+        // enable play button
+        playBtn.disabled = false;
+      });
+      audioPlayer.addEventListener('timeupdate', () => {
+        document.getElementById('current-time').textContent = formatTime(audioPlayer.currentTime);
+        document.getElementById('progress-bar').value = Math.floor(audioPlayer.currentTime || 0);
+      });
+      audioPlayer.addEventListener('ended', () => { isPlaying = false; updatePlayPauseIcon(); });
+      audioPlayer.addEventListener('error', () => {
+        // When src fails, pause and inform
+        isPlaying = false;
+        updatePlayPauseIcon();
+        playBtn.disabled = true;
+        if (label) label.textContent = "Audio missing for this section. Upload file, or set partAudio paths.";
+      });
+
+      // Initial source
+      setAudioForPart(1, false);
+    }
+
+    function hideSpeedMenu() {
+      const speedOptions = document.getElementById('speed-options');
+      speedOptions?.classList.add('hidden');
+    }
+
+    function setAudioForPart(part, autoplayIfWasPlaying) {
+      const playBtn = document.getElementById('play-pause-btn');
+      const label = document.getElementById('current-audio-label');
+      if (!audioPlayer) return;
+
+      const src = partAudio[part] || "";
+      lastTriedSrc = src;
+
+      // Pause and reset UI
+      audioPlayer.pause();
+      isPlaying = false;
+      updatePlayPauseIcon();
+      document.getElementById('current-time').textContent = "0:00";
+      document.getElementById('total-duration').textContent = "0:00";
+      document.getElementById('progress-bar').value = 0;
+      document.getElementById('progress-bar').max = 0;
+
+      if (label) label.textContent = "Audio: Section " + part;
+
+      // No empty src: only set if provided
+      if (src && typeof src === "string" && src.trim() !== "") {
+        audioPlayer.src = src;
+        audioPlayer.load();
+        playBtn.disabled = false;
+        if (autoplayIfWasPlaying) {
+          audioPlayer.play().then(() => { isPlaying = true; updatePlayPauseIcon(); }).catch(() => {});
+        }
+      } else {
+        // keep disabled until upload or valid map path is provided
+        audioPlayer.removeAttribute("src");
+        playBtn.disabled = true;
+        if (label) label.textContent = "Audio: Section " + part + " (upload required)";
+      }
+    }
+
+    function togglePlayPause() {
+      const playBtn = document.getElementById('play-pause-btn');
+      if (!audioPlayer || playBtn.disabled) return;
+      if (isPlaying) {
+        audioPlayer.pause();
+        isPlaying = false;
+      } else {
+        audioPlayer.play().then(() => { isPlaying = true; }).catch(() => {});
+      }
+      updatePlayPauseIcon();
+    }
+
+    function updatePlayPauseIcon() {
+      const path = document.querySelector('#play-pause-btn svg path');
+      if (!path) return;
+      path.setAttribute('d', isPlaying ? 'M6 4h4v16H6V4zm8 0h4v16h-4V4z' : 'M8 5v14l11-7z');
+    }
+
+    function formatTime(seconds) {
+      if (!isFinite(seconds)) return '0:00';
+      const m = Math.floor(seconds / 60);
+      const s = Math.floor(seconds % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    // Navigation
+    function switchToPart(part) {
+      if (part < 1 || part > totalParts) return;
+      for (let i = 1; i <= totalParts; i++) {
+        document.getElementById(`part-${i}`)?.classList.add('hidden');
+      }
+      document.getElementById(`part-${part}`)?.classList.remove('hidden');
+      currentPart = part;
+
+      // nav highlight
+      document.querySelectorAll('.footer__questionNo').forEach((btn, idx) => {
+        btn.classList.toggle('selected', idx === part - 1);
+      });
+
+      // switch audio to this section
+      setAudioForPart(part, false);
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function goToQuestion(n) {
+      const part = n <= 10 ? 1 : n <= 20 ? 2 : n <= 30 ? 3 : 4;
+      if (part !== currentPart) switchToPart(part);
+      setTimeout(() => {
+        const el = document.getElementById(`q${n}`) || document.getElementById(`q${n}b`);
+        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); }
+      }, 100);
+    }
+    window.switchToPart = switchToPart;
+    window.goToQuestion = goToQuestion;
+
+    // Attempt tracking
+    function updateAttemptedCounts() {
+      const ranges = [
+        { start: 1, end: 10, idx: 1 },
+        { start: 11, end: 20, idx: 2 },
+        { start: 21, end: 30, idx: 3 },
+        { start: 31, end: 40, idx: 4 },
+      ];
+      ranges.forEach(({ start, end, idx }) => {
+        let attempted = 0;
+        for (let i = start; i <= end; i++) attempted += isAttempted(i) ? 1 : 0;
+        const span = document.querySelector(`.footer__questionWrapper:nth-of-type(${idx}) .attemptedCount`);
+        if (span) span.textContent = `${attempted} of 10`;
+        for (let i = start; i <= end; i++) {
+          const btn = document.querySelector(`.subQuestion[onclick="goToQuestion(${i})"]`);
+          if (btn) btn.classList.toggle('active', isAttempted(i));
+        }
+      });
+    }
+    function isAttempted(n) {
+      const el = document.getElementById(`q${n}`);
+      if (el && el.value.trim() !== '') return true;
+      const rb = document.querySelector(`input[name="q${n}"]:checked`);
+      if (rb) return true;
+      const elb = document.getElementById(`q10b`);
+      if (n === 10 && elb && elb.value.trim() !== '') return true;
+      return false;
+    }
+
+    // Normalization helper
+    function norm(s) {
+      if (Array.isArray(s)) return s.map(norm);
+      if (typeof s !== 'string') return s;
+      let x = s.trim().toUpperCase();
+      x = x.replace(/’/g, "'");
+      x = x.replace(/\s+/g, ' ');
+      x = x.replace(/[.]+$/, '');
+      return x;
+    }
+    function stripPunct(s) {
+      return s.replace(/[.,()]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    // Answers (example placeholders kept from your file)
+    const correctAnswers = {
+      // SECTION 1
+      1: ["AN ACCOUNTANT", "ACCOUNTANT"],
+      2: ["OVER 50", "50+", "OVER FIFTY"],
+      3: ["FAMILY", "FAMILY MEMBERSHIP"],
+      4: ["9", "NINE"],
+      5: ["DOCTOR"],
+      6: ["POOL", "SWIMMING POOL", "SWIMMING"],
+      7: ["PAY", "PAY EXTRA", "PAY EXTRA FEE", "PAY EXTRA FEES", "PAY (EXTRA)"],
+      8: ["SOCIAL EVENTS", "SOCIAL EVENT", "MORE SOCIAL EVENTS", "EVENTS"],
+      9: ["SOCIAL EVENTS", "SOCIAL EVENT", "MORE SOCIAL EVENTS", "EVENTS"],
+      10: "", // handled separately (q10 + q10b)
+
+      // SECTION 2
+      11: "E", 12: "F", 13: "B", 14: "D", 15: "C", 16: "G",
+      17: ["B", "E"], 18: ["B", "E"], 19: ["A", "D"], 20: ["A", "D"],
+
+      // SECTION 3
+      21: "C", 22: "A", 23: "B", 24: "A", 25: "B",
+      26: "E", 27: "G", 28: "A", 29: "D", 30: "B",
+
+      // SECTION 4
+      31: ["ICE AGE", "ICEAGE"], 32: ["INVISIBLE"], 33: ["INFECTION", "INFECTIONS"], 34: ["FLAVOUR", "FLAVOR"],
+      35: ["FUNGUS", "FUNGI"], 36: ["SEXES"], 37: ["EXTINCTION"], 38: ["LOWLAND", "LOWLANDS"], 39: ["SHELTER", "SHELTERS"], 40: ["CUTTING", "CUTTINGS"]
+    };
+
+    // Q10 split fields accepted answers
+    const q10aAccepted = ["AIR CONDITIONING", "AIR-CONDITIONING", "AC", "A/C"];
+    const q10bAccepted = ["RESTAURANT", "THE RESTAURANT"];
+
+    function getUserAnswer(n) {
+      const input = document.getElementById(`q${n}`);
+      if (input) return input.value.trim().toUpperCase();
+      const radio = document.querySelector(`input[name="q${n}"]:checked`);
+      if (radio) return radio.value.trim().toUpperCase();
+      return '';
+    }
+
+    function isCorrectAnswer(user, correct) {
+      const u = norm(user);
+      if (Array.isArray(correct)) {
+        const arr = correct.map(c => stripPunct(norm(c)));
+        return arr.includes(stripPunct(u));
+      }
+      if (!correct) return false;
+      return stripPunct(u) === stripPunct(norm(correct));
+    }
+
+    function checkAnswers() {
+      const totalQuestions = 40;
+      const results = {};
+      let totalCorrect = 0;
+
+      for (let i = 1; i <= totalQuestions; i++) {
+        if (i === 10) {
+          const u10a = (document.getElementById('q10')?.value || '').trim().toUpperCase();
+          const u10b = (document.getElementById('q10b')?.value || '').trim().toUpperCase();
+
+          const ok10a = q10aAccepted.some(a => stripPunct(norm(a)) === stripPunct(norm(u10a)));
+          const ok10b = q10bAccepted.some(a => stripPunct(norm(a)) === stripPunct(norm(u10b)));
+
+          results[10] = { userAnswer: `${u10a || '(none)'} | ${u10b || '(none)'}`, correctAnswer: `${q10aAccepted[0]} | ${q10bAccepted[0]}`, isCorrect: ok10a && ok10b };
+          if (ok10a && ok10b) totalCorrect++;
+          continue;
+        }
+
+        const userAnswer = getUserAnswer(i);
+        const corr = correctAnswers[i];
+        const ok = isCorrectAnswer(userAnswer, corr);
+        results[i] = { userAnswer, correctAnswer: Array.isArray(corr) ? corr.join('/') : corr, isCorrect: ok };
+        if (ok) totalCorrect++;
+      }
+
+      const band = calculateBandScore(totalCorrect);
+      showResults(results, totalCorrect, totalQuestions, band);
+    }
+
+    function calculateBandScore(correct) {
+      const p = (correct / 40) * 100;
+      if (p >= 90) return 9.0;
+      if (p >= 82) return 8.5;
+      if (p >= 75) return 8.0;
+      if (p >= 67) return 7.5;
+      if (p >= 60) return 7.0;
+      if (p >= 52) return 6.5;
+      if (p >= 45) return 6.0;
+      if (p >= 37) return 5.5;
+      if (p >= 30) return 5.0;
+      if (p >= 22) return 4.5;
+      if (p >= 15) return 4.0;
+      if (p >= 10) return 3.5;
+      return 3.0;
+    }
+
+    function showResults(results, totalCorrect, totalQuestions, band) {
+      const modal = document.getElementById('result-modal');
+      const scoreSummary = document.getElementById('score-summary');
+      const resultDetails = document.getElementById('result-details');
+
+      scoreSummary.innerHTML = `
+        <div style="text-align:center;margin-bottom:.6rem">
+          <div style="font-size:2rem;color:var(--accent-color)">${band}</div>
+          <div>IELTS Band Score</div>
+          <div style="margin-top:.35rem">${totalCorrect}/${totalQuestions} correct answers</div>
+        </div>
+      `;
+
+      const sections = [
+        { name: 'Section 1', start: 1, end: 10 },
+        { name: 'Section 2', start: 11, end: 20 },
+        { name: 'Section 3', start: 21, end: 30 },
+        { name: 'Section 4', start: 31, end: 40 },
+      ];
+
+      let html = '';
+      sections.forEach(sec => {
+        let secOk = 0;
+        let block = `<div class="result-section"><h3>${sec.name}</h3>`;
+        for (let i = sec.start; i <= sec.end; i++) {
+          const r = results[i];
+          if (!r) continue;
+          if (r.isCorrect) secOk++;
+          block += `
+            <div class="result-item ${r.isCorrect ? 'correct' : 'incorrect'}">
+              <span>Q${i}: ${r.userAnswer || '(not answered)'}</span>
+              <span>${r.isCorrect ? '✓' : '✗ (' + r.correctAnswer + ')'}</span>
+            </div>
+          `;
+        }
+        block += `<div style="font-weight:700;margin-top:.35rem">Score: ${secOk}/10</div></div>`;
+        html += block;
+      });
+
+      resultDetails.innerHTML = html;
+      modal.style.display = 'flex';
+      if (timer) clearInterval(timer);
+    }
+
+    function closeModal() { document.getElementById('result-modal').style.display = 'none'; }
+  </script>
+</body>
+</html>
